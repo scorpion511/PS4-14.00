@@ -88,7 +88,7 @@
     </div>
 
     <p class="byline">Designed and Compiled By Ahmed Essam</p>
-        <script>
+           <script>
     (function () {
       var PASS_HASH = 2138144283;
 
@@ -115,11 +115,12 @@
       var style = document.createElement("style");
       style.textContent =
         "#directGate{position:fixed;top:0;right:0;bottom:0;left:0;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center}" +
-        "#directBox{background:rgba(5,10,16,.95);border:2px solid #00e5ff;border-radius:10px;padding:28px 34px;box-shadow:0 0 25px rgba(0,229,255,.5);max-width:340px;width:85%}" +
+        "#directCvs{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}" +
+        "#directBox{position:relative;z-index:2;background:rgba(5,10,16,.85);border:2px solid #00e5ff;border-radius:10px;padding:28px 34px;box-shadow:0 0 25px rgba(0,229,255,.5);max-width:340px;width:85%}" +
         "#directBox img{width:90px;height:90px;border-radius:50%;border:2px solid #00e5ff;box-shadow:0 0 15px #00e5ff;margin-bottom:12px}" +
         "#directBox h2{color:#00e5ff;font:900 20px/1.2 'Segoe UI',sans-serif;letter-spacing:.1em;margin:0 0 8px;text-shadow:0 0 10px #00e5ff}" +
         "#directBox p{color:#00e5ff;font:12px Consolas,monospace;margin:0 0 16px}" +
-        "#directIn{width:90%;padding:10px;background:#000;border:1px solid #00e5ff;color:#00e5ff;font:15px Consolas,monospace;text-align:center;outline:none;margin-bottom:14px}" +
+        "#directIn{width:90%;padding:10px;background:rgba(0,0,0,.85);border:1px solid #00e5ff;color:#00e5ff;font:15px Consolas,monospace;text-align:center;outline:none;margin-bottom:14px}" +
         "#directBtn{padding:9px 24px;background:transparent;border:1px solid #00e5ff;color:#00e5ff;font:700 12px 'Segoe UI',sans-serif;letter-spacing:.12em;cursor:pointer}" +
         "#directErr{display:block;margin-top:10px;color:#ff6666;font:12px Consolas,monospace;min-height:14px}";
       document.head.appendChild(style);
@@ -127,6 +128,7 @@
       var ov = document.createElement("div");
       ov.id = "directGate";
       ov.innerHTML =
+        '<canvas id="directCvs"></canvas>' +
         '<div id="directBox">' +
           '<img src="logo_scorp.png" alt="Logo" />' +
           '<h2>RESTRICTED ACCESS</h2>' +
@@ -136,6 +138,41 @@
           '<span id="directErr"></span>' +
         '</div>';
       document.body.insertBefore(ov, document.body.firstChild);
+
+      var cvs = document.getElementById("directCvs");
+      var ctx = cvs.getContext("2d");
+      var CHARS = "アイウエオカキクケコサシスセソタチツテト0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      var cols, drops;
+
+      function resize() {
+        cvs.width = window.innerWidth;
+        cvs.height = window.innerHeight;
+        cols = Math.floor(cvs.width / 16);
+        drops = [];
+        for (var i = 0; i < cols; i++) drops[i] = Math.random() * -50;
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      var matrixTimer = setInterval(function () {
+        ctx.fillStyle = "rgba(0,0,0,0.05)";
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+        ctx.font = "14px Consolas, monospace";
+        for (var i = 0; i < cols; i++) {
+          var ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+          var y = drops[i] * 16;
+          if (Math.random() < 0.04) {
+            ctx.fillStyle = "#ff1a1a";
+          } else if (drops[i] > 0 && Math.random() < 0.08) {
+            ctx.fillStyle = "#ffffff";
+          } else {
+            ctx.fillStyle = Math.random() < 0.15 ? "#00ff41" : "#007722";
+          }
+          ctx.fillText(ch, i * 16, y);
+          if (y > cvs.height && Math.random() > 0.975) drops[i] = 0;
+          drops[i] += 0.5;
+        }
+      }, 40);
 
       var inp = document.getElementById("directIn");
       var btn = document.getElementById("directBtn");
@@ -147,6 +184,7 @@
           inp.value = "";
           return;
         }
+        clearInterval(matrixTimer);
         sessionStorage.setItem("scorp_auth", String(PASS_HASH));
         ov.parentNode.removeChild(ov);
         loadExploit();
@@ -159,6 +197,7 @@
       inp.focus();
     })();
     </script>
+
 
     <div style="position: fixed; bottom: 20px; left: 20px; z-index: 9999; text-align: center;">
       <!-- Scan to Chat QR Code Block -->
