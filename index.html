@@ -98,7 +98,7 @@
         document.body.appendChild(s);
       }
 
-      if (sessionStorage.getItem("scorp_auth") === String(PASS_HASH)) {
+      if (localStorage.getItem("scorp_auth") === String(PASS_HASH)) {
         loadExploit();
         return;
       }
@@ -185,7 +185,7 @@
           return;
         }
         clearInterval(matrixTimer);
-        sessionStorage.setItem("scorp_auth", String(PASS_HASH));
+        localStorage.setItem("scorp_auth", String(PASS_HASH));
         ov.parentNode.removeChild(ov);
         loadExploit();
       }
